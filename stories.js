@@ -45,6 +45,19 @@ const kc=watch(cc,t=>{const[W,H]=fit(cc,cx);if(still.matches)t=2;if(combTo!=null
   cx.strokeStyle=C[k%6];cx.lineWidth=1.6;cx.lineJoin='round';cx.stroke()}});
 const pull=e=>{const r=cc.getBoundingClientRect();combTo=clamp((e.clientX-r.left)/r.width,-.2,1.1);combAt=performance.now()/1000};cc.addEventListener('pointermove',pull);cc.addEventListener('pointerdown',pull);
 
+/* ---- Ignisia: "1,600+" in 1,600 stitches, set in the club's typeface and colours */
+const fc=$('#stitched canvas'),fx=fc.getContext('2d');let pts=[],fw=0,fh=0,fp=null;
+function sow(){fw=fc.clientWidth;fh=fc.clientHeight;const D=Math.min(devicePixelRatio||1,2);fc.width=Math.round(fw*D);fc.height=Math.round(fh*D);fx.setTransform(D,0,0,D,0,0);
+ const o=document.createElement('canvas');o.width=fw;o.height=fh;const g=o.getContext('2d',{willReadFrequently:true});g.font='100px Instrument,Georgia,serif';const z=Math.min(fw*.98/g.measureText('1,600+').width,fh/92)*100;g.font=z+'px Instrument,Georgia,serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('1,600+',fw/2,fh*.5+z*.3);
+ const px=g.getImageData(0,0,o.width,o.height).data,inside=(x,y)=>px[((y|0)*o.width+(x|0))*4+3]>120;let lo=1,hi=60,P=[],s=0;
+ for(let n=0;n<22;n++){s=(lo+hi)/2;P=[];for(let r=0,y=s*.4;y<fh;y+=s*.8,r++)for(let x=(r%2)*s*.5;x<fw;x+=s)if(inside(x,y))P.push([x,y]);if(P.length>=1600&&P.length<1640)break;P.length>1600?lo=s:hi=s}
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;while(P.length>1600)P.splice(Math.floor(rnd()*P.length),1);const lit=new Set();while(lit.size<50)lit.add(Math.floor(rnd()*P.length));pts=P.map(([x,y],i)=>({x,y,g:lit.has(i),r:rnd(),s}))}
+const kf=watch(fc,t=>{if(fw!=fc.clientWidth||fh!=fc.clientHeight)sow();if(still.matches)t=2;fx.clearRect(0,0,fw,fh);fx.lineCap='round';for(const p of pts){let a=-.95+Math.sin(p.x/fw*9+p.y/fh*3-t*1.1)*.4,dx=0,dy=0;
+ if(fp){const X=p.x-fp[0],Y=p.y-fp[1],d=Math.hypot(X,Y),q=Math.exp(-d*d/5200)*fp[2];dx=X/(d+1)*q*22;dy=Y/(d+1)*q*22;a+=q*1.6}
+ const l=p.s*(.85+.25*p.r),c=Math.cos(a)*l/2,s=Math.sin(a)*l/2;fx.beginPath();fx.moveTo(p.x-c+dx,p.y-s+dy);fx.lineTo(p.x+c+dx,p.y+s+dy);fx.strokeStyle=p.g?'#ffffff':fw<600||p.r<.6?'#6a4bef':'#5d32b7';fx.lineWidth=p.g?p.s*.5:p.s*(fw<600?.52:.34);fx.stroke()}if(fp)fp[2]*=.97});
+fc.addEventListener('pointermove',e=>{const r=fc.getBoundingClientRect();fp=[e.clientX-r.left,e.clientY-r.top,1]});
+document.fonts?.load('100px Instrument').then(()=>{fw=0;kf()}).catch(()=>{});
+
 /* ---- other projects, each with its own string pattern */
 const MULT=[2,3,4,5,7,6,8,9,11,13,16,21,25,34];
 const pat=(m,n=96)=>{let d='';for(let i=0;i<n;i++){const a=i/n*6.28318-1.5708,b=i*m/n*6.28318-1.5708;d+=`M${(50+48*Math.cos(a)).toFixed(1)} ${(50+48*Math.sin(a)).toFixed(1)}L${(50+48*Math.cos(b)).toFixed(1)} ${(50+48*Math.sin(b)).toFixed(1)}`}return d};
@@ -56,6 +69,6 @@ $$('#works li').forEach((li,i)=>{const p=$('path',li);let m=MULT[i],to=m,run=fal
 $('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('hi@vivaanmathur.me');b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents($('.mail a'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected, now copy'}setTimeout(()=>b.textContent='Copy address',2400)};
 
 tint();
-let rt;const relay=()=>{clearTimeout(rt);rt=setTimeout(()=>{drawThreads();kc()},60)};new ResizeObserver(relay).observe($('main'));document.fonts?.ready.then(relay);relay();
+let rt;const relay=()=>{clearTimeout(rt);rt=setTimeout(()=>{drawThreads();kc();kf()},60)};new ResizeObserver(relay).observe($('main'));document.fonts?.ready.then(relay);relay();
 const h=location.hash&&$(location.hash);if(h&&h.id!='top')requestAnimationFrame(()=>{h.scrollIntoView();window.flightJump?.()});
 }

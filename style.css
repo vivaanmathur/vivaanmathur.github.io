@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .intro{margin:22px 0 0;max-width:31em}
 .in>.k:first-child{height:140px;margin-top:-140px}
 .big{font:400 clamp(30px,5.3vw,80px)/1.1 var(--disp);letter-spacing:-.035em;margin:0;max-width:13.500em;text-wrap:balance}
-.two{max-width:620px}.ignisia .big+.two{margin-top:clamp(32px,6vh,64px)}.two.right{margin-left:auto}
+.two{max-width:620px}.two.right{margin-left:auto}
 .two p{margin:0 0 1em}.two p:last-child{margin:0}
 .lead{font-size:clamp(20px,2vw,28px);line-height:1.36;text-wrap:pretty}
 dl,dd,ul{margin:0;padding:0}ul{list-style:none}
@@ -111,6 +111,7 @@ body :is(.works h4,.papers h4){font-size:clamp(24px,3vw,46px)}
 .duo p{margin:0 0 20px;font-size:clamp(18px,1.6vw,22px);line-height:1.4}.duo span{text-decoration:underline;text-underline-offset:.35em}
 .duo a:hover span{text-decoration-thickness:3px}
 .erp{background:#d5e1ef;color:#0f2440}.audito{background:#226b47;color:#fff}
+.stitched canvas{display:block;width:100%;height:clamp(150px,33vw,440px);margin:clamp(36px,6vh,70px) 0;touch-action:pan-y}
 .panel{background:#efebfc;color:#16181d;border-radius:28px;padding:clamp(24px,4vw,60px)}
 .ignisia .logo{width:clamp(170px,20vw,260px);margin:0 0 clamp(32px,5vh,56px)}
 .panel .mid em{color:#5d32b7}.panel .rows{margin-top:32px}.panel .rows article{border-color:#d6ccf8}.panel .when{color:#4b5568}

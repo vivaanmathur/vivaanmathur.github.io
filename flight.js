@@ -26,9 +26,10 @@ const strip=new THREE.InstancedBufferGeometry(),pos=[],idx=[],ids=new Float32Arr
 for(let k=0;k<=SEG;k++){const t=k/SEG;pos.push(-1,t,0,1,t,0);if(k<SEG){const q=k*2;idx.push(q,q+1,q+2,q+1,q+3,q+2)}}
 for(let i=0;i<N;i++)ids[i]=i;strip.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));strip.setIndex(idx);strip.setAttribute('id',new THREE.InstancedBufferAttribute(ids,1));strip.instanceCount=N;
 const silkV=`uniform sampler2D E;uniform float T,L,px,seed,wide;uniform vec4 cur,rip[5];uniform vec3 c[6];uniform vec3 inkA,inkB;attribute float id;
-varying vec4 vA;varying vec3 vC;varying float vD,vS,vK;
+varying vec4 vA;varying vec3 vC;varying float vD,vS,vK,vL;
 float hs(float n){return fract(sin(n*127.1)*43758.5453);}
 uniform float sty,top,bot,rib,edge,hv,yc,cnt,thin,fade;
+float lay=1.;
 // the opening: u (0 to 1) places a thread across the sheet, t runs along it
 vec3 ribbon(float t,vec4 se){float u=id/max(1.,cnt-1.),x,y,z=-L-.6;
  if(sty<1.5){ // bands, for the opening
@@ -39,8 +40,13 @@ vec3 ribbon(float t,vec4 se){float u=id/max(1.,cnt-1.),x,y,z=-L-.6;
   float k=clamp(hv/5.2,.8,1.3),m=(1.15+.42*sin(x*.5+up*2.4+T*.12))*k,c=up>.5?(top+1.02*k)+p*m+.13*sin(x*.42+T*.17):(bot-1.1*k)-p*m-.13*sin(x*.45+T*.2);
   c+=.09*sin(x*.9+u*3.+T*.25);
   y=mix(c,l*hs2*(v*1.35-.55+.1*sin(u*4.+T*.18))+q*hs2*(v*1.75-.6+.1*sin(u*4.-T*.16)),clamp(s,0.,1.)*mix(.22,1.,smoothstep(5.,8.6,edge)));
- }else{ // veil: one sheer sheet drifting behind the title
-  float w=u-.5,m2=min(hv,edge*.75);x=mix(-edge,edge,t)*1.14;y=(top+bot)*.5-m2*.1+m2*.34*sin(x*.33+T*.11+u*1.9)+w*m2*(.55+.5*sin(x*.27-T*.09+1.2))+m2*.1*sin(x*.8+u*5.-T*.14);
+ }else{ // veil: silk across the whole screen in three depths, with its own wave in every section
+  float g=mod(id,20.),ly=g<9.?0.:g<15.?1.:2.,w=(floor(id/20.)+(ly<.5?(g+.5)/9.:ly<1.5?(g-8.5)/6.:(g-14.5)/5.))*20./cnt-.5,mid=(top+bot)*.5,m2=min(hv,edge*.75),s=seed,q=clamp(edge/hv*1.1,.4,1.);
+  x=mix(-edge,edge,t)*2.3;float X=x*9./max(edge,4.5);
+  if(ly<.5){lay=.8;y=mid-m2*.1+m2*.34*sin(X*.33+T*.11+w*1.9+s)+w*m2*(.62+.5*sin(X*.27-T*.09+1.2+s))+m2*.1*sin(X*.8+w*5.-T*.14);}
+  else if(ly<1.5){lay=1.;y=mid-hv*.74+q*hv*.24*sin(X*.29-T*.08+w*1.3+s*1.7+2.2)+w*hv*(.72+q*.5*sin(X*.23+T*.07+s+.6))+q*hv*.05*sin(X*.75+w*6.+T*.12);}
+  else{lay=.5;y=mid+hv*.5+q*hv*.2*sin(X*.25+T*.06+w*1.6-s*1.3+.8)+w*hv*(.75+q*.45*sin(X*.31-T*.05+s*2.))+q*hv*.05*sin(X*.6-w*5.+T*.1);}
+  lay*=smoothstep(0.,.2,t)*smoothstep(1.,.8,t); // the ends fade out, so no cut edge shows on the way in
  }
  return vec3(x,y,z);}
 vec3 path(float t,vec4 se,float sh){if(rib>.5)return ribbon(t,se);float d=sh==1.?-1.:1.,bell=smoothstep(0.,.2,t)*smoothstep(1.,.6,t);
@@ -62,14 +68,14 @@ void main(){float sh=mod(id,3.),t=position.y;vec4 se=texture2D(E,vec2((id+.5)/${
  col=mix(col,inkB,smoothstep(.9,1.,t)*.75*step(rib,.5));if(rib>.5)col=mix(col,inkB,.45);
  float pulse=pow(max(0.,sin(t*21.-T*1.5+hs(id)*6.283)),40.);
  vK=rib>.5?.05:hs(id+5.);vC=col*(.62+.5*hs(id+9.))+pulse*vec3(.75,.62,.5);
- vA=vec4(position.x,min(1.,W/(px*dist*.62)),t,pulse);vD=dist;vS=t*L*9.;}`;
-const silkF=GROUND+`uniform float rest,far,front,t0,dn,gd,draw,fade;uniform vec2 mask;varying vec4 vA;varying vec3 vC;varying float vD,vS,vK;
+ vA=vec4(position.x,min(1.,W/(px*dist*.62)),t,pulse);vL=lay;vD=dist;vS=t*L*9.;}`;
+const silkF=GROUND+`uniform float rest,far,front,t0,dn,gd,draw,fade;uniform vec2 mask;varying vec4 vA;varying vec3 vC;varying float vD,vS,vK,vL;
 void main(){float n=sqrt(max(0.,1.-vA.x*vA.x)),near=smoothstep(3.,.4,vD);
  vec3 col=vC*(.2+.9*n)+pow(n,16.)*.2*vec3(1.,.95,.88);col*=1.-near*.22*(.5+.5*sin(vS*9.+vA.x*3.));
  float fog=smoothstep(far,far*.2,vD);col=mix(ground(),col,fog);
  vec2 u=gl_FragCoord.xy/res;float txt=(1.-smoothstep(mask.x-.12,mask.x+.12,u.x))*(1.-smoothstep(mask.y-.08,mask.y+.09,u.y));txt=max(txt,max(smoothstep(.86,.97,u.y),1.-smoothstep(.06,.2,u.y))*.85);
  float al=(.3+.7*vA.y)*(.25+.75*fog)*smoothstep(.06,.7,vD)*max((1.-smoothstep(.012,.02,vK))*.6*gd*(1.-rest*front),.9*mix(.05+.55*gd,1.,rest)*smoothstep(dn,dn*.7,vK)*smoothstep(t0,t0+(1.-t0)*.8,vA.z))*(1.-.95*txt*rest*front);
- gl_FragColor=vec4(col,al*fade*show*smoothstep(draw,draw-.12,vA.z));
+ gl_FragColor=vec4(col,al*fade*vL*show*smoothstep(draw,draw-.12,vA.z));
 #include <colorspace_fragment>
 }`;
 // ---- satin stitched letters
@@ -97,7 +103,7 @@ function clear3(){for(const s of S){s.word?.children.forEach(m=>{m.geometry.disp
 function resample(pts,n){let L=0;const seg=pts.map(([a,b])=>{const l=a.distanceTo(b);L+=l;return l});const o=[];let k=0,acc=0;for(let i=0;i<n;i++){const t=(i+.5)/n*L;while(k<seg.length-1&&acc+seg[k]<t)acc+=seg[k++];o.push(new THREE.Vector2().lerpVectors(pts[k][0],pts[k][1],(t-acc)/seg[k]))}return o}
 // size of the name, threads, thickness, strength, lettering
 // width of the title, number of threads, thickness and strength: the opening, then every other title
-const LOOKS=[{w:.6,n:150,th:.5,al:.6},{w:.62,n:200,th:.5,al:.34}];
+const LOOKS=[{w:.6,n:150,th:.5,al:.6},{w:.62,n:460,th:.5,al:.4}];
 function build(){
  if(built)clear3();built=true;let O=new THREE.Vector2();
  S.forEach((s,k)=>{
