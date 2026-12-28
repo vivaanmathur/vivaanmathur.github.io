@@ -59,10 +59,9 @@ fc.addEventListener('pointermove',e=>{const r=fc.getBoundingClientRect();fp=[e.c
 document.fonts?.load('100px Instrument').then(()=>{fw=0;kf()}).catch(()=>{});
 
 /* ---- other projects, each with its own string pattern */
-const WORK=[['Stella','A bedside companion for people recovering at home. A patent project, built with my team.'],['Campus OS','Learning and administration for a whole institution, in one connected system.'],['Farmer soil testing','Helps farmers test their soil and make sense of the results.'],['Drone mesh network','AI algorithms that let drones talk to each other without a central link.'],['Emotional AI','AI that picks up on how you feel from more than your words, and responds with care.'],['Sakhi','Intimate healthcare for rural women.'],['Financial twin','An AI model of how you spend, so you can see where your money is heading.']];
 const MULT=[2,3,4,5,7,6,8,9,11,13,16,21,25,34];
 const pat=(m,n=96)=>{let d='';for(let i=0;i<n;i++){const a=i/n*6.28318-1.5708,b=i*m/n*6.28318-1.5708;d+=`M${(50+48*Math.cos(a)).toFixed(1)} ${(50+48*Math.sin(a)).toFixed(1)}L${(50+48*Math.cos(b)).toFixed(1)} ${(50+48*Math.sin(b)).toFixed(1)}`}return d};
-$('#works').innerHTML=WORK.map(([n,d],i)=>`<li><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${pat(MULT[i])}"/></svg><h4>${n}</h4><p>${d}</p></li>`).join('');
+$$('#works li').forEach((li,i)=>li.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${pat(MULT[i])}"/></svg>`));
 $$('#works li').forEach((li,i)=>{const p=$('path',li);let m=MULT[i],to=m,run=false;const step=()=>{m+=(to-m)*.05;p.setAttribute('d',pat(m));if(Math.abs(to-m)>.004)requestAnimationFrame(step);else{m=to;p.setAttribute('d',pat(m));run=false}};
  const go=v=>{if(still.matches)return;to=v;if(!run){run=true;step()}};li.onpointerenter=()=>go(MULT[i]+1);li.onpointerleave=()=>go(MULT[i])});
 

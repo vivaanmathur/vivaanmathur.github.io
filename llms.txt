@@ -1,0 +1,49 @@
+# Vivaan Mathur
+
+> Vivaan Mathur is Director of Digital Transformation at VSQC, President of Ignisia Club at MIT-WPU and an AI researcher and builder from Pune, India.
+
+Website: https://vivaanmathur.me/
+Email: hi@vivaanmathur.me
+
+## Roles
+
+- Director, Digital Transformation at VSQC Pvt. Ltd. In 2026 Vivaan launched its AI and Digital Transformation department, whose products include ERP by Systemeta and Audito by Systemeta.
+- President of Ignisia Club, the student-led AI and innovation club at Dr. Vishwanath Karad MIT World Peace University (MIT-WPU), with more than 200 members.
+
+## Research
+
+- GraphMind: long-term memory for AI agents. Paper accepted at IEEE. A patent project.
+- Interests: agentic AI, explainable AI, ethical AI, computer vision and artificial general intelligence.
+
+## Ignisia events
+
+- Ignisia '26 (3-4 April 2026): MIT-WPU's first national AI hackathon. More than 1,600 people applied, 452 teams entered and 78 reached the 24-hour finale.
+- INCUBEX 2026 (21 October 2026): a national project expo and launchpad with 105 finalist teams.
+- Ignisia International Tech Fest (26-27 February 2027): upcoming.
+
+## Projects
+
+- Stella: A bedside companion for people recovering at home. A patent project, built with my team.
+- Campus OS: Learning and administration for a whole institution, in one connected system.
+- Farmer soil testing: Helps farmers test their soil and make sense of the results.
+- Drone mesh network: AI algorithms that let drones talk to each other without a central link.
+- Emotional AI: AI that picks up on how you feel from more than your words, and responds with care.
+- Sakhi: Intimate healthcare for rural women.
+- Financial twin: An AI model of how you spend, so you can see where your money is heading.
+
+## Education
+
+- MIT World Peace University, Pune: Diploma in Artificial Intelligence and Data Science, first rank and gold medal. Now in the second year of a B.Tech.
+
+## Prizes, all won with a team
+
+- 1st, MIT-WPU Ideathon
+- 2nd, Rewind and Recode, a national hackathon at IIIT Bhubaneswar
+- 3rd, TechFiesta, a 24-hour national hackathon by PICT InC
+
+## Links
+
+- [LinkedIn](https://www.linkedin.com/in/vivaanmathur/)
+- [GitHub](https://github.com/vivaanmathur)
+- [X](https://x.com/mathur_vivaan)
+- [Book a meeting](https://calendly.com/vivaanmathur/meet)
