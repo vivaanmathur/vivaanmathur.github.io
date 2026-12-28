@@ -31,14 +31,13 @@ float hs(float n){return fract(sin(n*127.1)*43758.5453);}
 uniform float rib,edge,hv,yc,cnt,thin,fade;
 // the opening: u (0 to 1) places a thread across the sheet, t runs along it
 vec3 ribbon(float t,vec4 se){float u=id/max(1.,cnt-1.),x,y,z=-L-.6;
-  // the sheet sweeps under the name; the first few threads leave it to make one loop
-  float lead=step(id,3.5),E=edge*1.12,hs2=min(hv,edge*.6),w=clamp((t-.36)/.36,0.,1.),a=w*6.28319,rr=min(1.05,edge*.15),g=.06*E;
-  if(lead>.5)u=1.03+id*.03;float v=1.-u;
-  float xx=lead<.5?mix(-E,E,t):t<.36?mix(-E,g,t/.36):t>.72?mix(g+rr*1.5,E,(t-.72)/.28):g+rr*1.5*w;
-  float l=smoothstep(4.1,E+.6,-xx),q=smoothstep(4.1,E+.3,xx),m=1.+.35*sin(xx*.55+1.+T*.12);
-  x=xx+lead*rr*1.15*sin(a);
-  y=-1.22-.2*sin(xx*.45+T*.2)-lead*rr*.8*(1.-cos(a))-u*.8*m+.1*sin(xx*.9+u*3.+T*.25)
-   +l*hs2*(v*1.15-.3+.12*sin(u*4.+T*.18))+q*hs2*(v*1.5-.12+.12*sin(u*4.-T*.16));
+  // the sheet parts around the name: half the threads pass above it, half below, and they meet again at both sides
+  float E=edge*1.12,hs2=min(hv,edge*.6),v=1.-u,up=step(u,.5),p=up>.5?1.-u*2.:u*2.-1.;x=mix(-E,E,t);
+  float l=smoothstep(4.2,E+.5,-x),q=smoothstep(4.2,E+.3,x),s=l+q;
+  // k fits the gap and the height of the bands to the window
+  float k=clamp(hv/5.2,.8,1.3),m=(1.15+.42*sin(x*.5+up*2.4+T*.12))*k,c=up>.5?1.62*k+p*m+.13*sin(x*.42+T*.17):-1.72*k-p*m-.13*sin(x*.45+T*.2);
+  c+=.09*sin(x*.9+u*3.+T*.25);
+  y=mix(c,l*hs2*(v*1.35-.55+.1*sin(u*4.+T*.18))+q*hs2*(v*1.75-.6+.1*sin(u*4.-T*.16)),clamp(s,0.,1.)*mix(.22,1.,smoothstep(5.,8.6,edge)));
  return vec3(x,y,z);}
 vec3 path(float t,vec4 se,float sh){if(rib>.5)return ribbon(t,se);float d=sh==1.?-1.:1.,bell=smoothstep(0.,.2,t)*smoothstep(1.,.6,t);
  float a=id/${N}.*6.28318+d*t*(1.3+sh*.3)+d*T*.07*bell;
@@ -53,12 +52,12 @@ void main(){float sh=mod(id,3.),t=position.y;vec4 se=texture2D(E,vec2((id+.5)/${
  if(p.z<-.05){vec4 cl=projectionMatrix*vec4(p,1.);vec2 n=cl.xy/cl.w*vec2(cur.w,1.);vec2 dv=n-cur.xy*vec2(cur.w,1.);float r=length(dv)+1e-4;vec2 u=dv/r;float m=min(dist,6.);
   p.xy+=u*exp(-r*r*14.)*cur.z*m*.075*(1.-.55*step(.5,rib))*lock;
   for(int k=0;k<5;k++){vec2 w=n-rip[k].xy*vec2(cur.w,1.);float rr=length(w)+1e-4,x=rr-rip[k].z*1.15;p.xy+=w/rr*sin(x*13.)*exp(-x*x*9.)*exp(-rip[k].z*1.7)*rip[k].w*m*.04*lock;}}
- vec3 side=normalize(cross(tg,-p));float W=(.011+.010*hs(id))*wide*(rib>.5?thin*(id<3.5?1.5:1.):1.),wp=clamp(W,px*dist*.62,px*dist*1.5);p+=side*position.x*wp;
+ vec3 side=normalize(cross(tg,-p));float W=(.011+.010*hs(id))*wide*(rib>.5?thin:1.),wp=clamp(W,px*dist*.62,px*dist*1.5);p+=side*position.x*wp;
  gl_Position=projectionMatrix*vec4(p,1.);
  int j=int(sh)*2;vec3 col=mix(c[j],c[j+1],smoothstep(.62,.7,hs(id+3.)));
- col=mix(col,inkB,smoothstep(.9,1.,t)*.75*step(rib,.5));if(rib>.5)col=mix(col,inkB,.45);if(rib>.5&&id<3.5)col=inkB*vec3(.45,.72,.66);
+ col=mix(col,inkB,smoothstep(.9,1.,t)*.75*step(rib,.5));if(rib>.5)col=mix(col,inkB,.45);
  float pulse=pow(max(0.,sin(t*21.-T*1.5+hs(id)*6.283)),40.);
- vK=rib>.5&&id<3.5?.03:rib>.5?.05:hs(id+5.);vC=col*(.62+.5*hs(id+9.))+pulse*vec3(.75,.62,.5);
+ vK=rib>.5?.05:hs(id+5.);vC=col*(.62+.5*hs(id+9.))+pulse*vec3(.75,.62,.5);
  vA=vec4(position.x,min(1.,W/(px*dist*.62)),t,pulse);vD=dist;vS=t*L*9.;}`;
 const silkF=GROUND+`uniform float rest,far,front,t0,dn,gd,draw,fade;uniform vec2 mask;varying vec4 vA;varying vec3 vC;varying float vD,vS,vK;
 void main(){float n=sqrt(max(0.,1.-vA.x*vA.x)),near=smoothstep(3.,.4,vD);
@@ -66,7 +65,7 @@ void main(){float n=sqrt(max(0.,1.-vA.x*vA.x)),near=smoothstep(3.,.4,vD);
  float fog=smoothstep(far,far*.2,vD);col=mix(ground(),col,fog);
  vec2 u=gl_FragCoord.xy/res;float txt=(1.-smoothstep(mask.x-.12,mask.x+.12,u.x))*(1.-smoothstep(mask.y-.08,mask.y+.09,u.y));txt=max(txt,max(smoothstep(.86,.97,u.y),1.-smoothstep(.06,.2,u.y))*.85);
  float al=(.3+.7*vA.y)*(.25+.75*fog)*smoothstep(.06,.7,vD)*max((1.-smoothstep(.012,.02,vK))*.6*gd*(1.-rest*front),.9*mix(.05+.55*gd,1.,rest)*smoothstep(dn,dn*.7,vK)*smoothstep(t0,t0+(1.-t0)*.8,vA.z))*(1.-.95*txt*rest*front);
- gl_FragColor=vec4(col,al*(vK>.02&&vK<.04?mix(fade,1.,step(fade,.99)):fade)*show*smoothstep(draw,draw-.12,vA.z));
+ gl_FragColor=vec4(col,al*fade*show*smoothstep(draw,draw-.12,vA.z));
 #include <colorspace_fragment>
 }`;
 // ---- satin stitched letters
@@ -93,7 +92,7 @@ const bgG=new THREE.PlaneGeometry(2,2);let W,H,marks=[],narrow=null,built=false;
 function clear3(){for(const s of S){s.word?.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});s.E?.dispose();s.tri?.geometry.dispose()}}
 function resample(pts,n){let L=0;const seg=pts.map(([a,b])=>{const l=a.distanceTo(b);L+=l;return l});const o=[];let k=0,acc=0;for(let i=0;i<n;i++){const t=(i+.5)/n*L;while(k<seg.length-1&&acc+seg[k]<t)acc+=seg[k++];o.push(new THREE.Vector2().lerpVectors(pts[k][0],pts[k][1],(t-acc)/seg[k]))}return o}
 // size of the name, threads, thickness, strength, lettering
-const LOOK={w:.6,n:96,th:.5,al:.6};
+const LOOK={w:.6,n:150,th:.5,al:.6};
 function build(){
  if(built)clear3();built=true;let O=new THREE.Vector2();
  S.forEach((s,k)=>{
