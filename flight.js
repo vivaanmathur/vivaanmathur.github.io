@@ -137,7 +137,8 @@ const sc={};const one=new THREE.Scene();
 function put(m,test){if(!m)return;one.add(m);const set=o=>{if(o.material&&o!==m.userData.tri){o.material.stencilWrite=test!==0;o.material.stencilRef=1;o.material.stencilFunc=test?THREE.EqualStencilFunc:THREE.AlwaysStencilFunc;o.material.stencilZPass=THREE.KeepStencilOp}};m.traverse(set);ren.render(one,cam);one.remove(m)}
 function raw(m){one.add(m);ren.render(one,cam);one.remove(m)}
 const EPS=.22,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=v=>{v=cl(v);return v*v*(3-2*v)};
-const heroes=worlds.map(w=>w.querySelector('.hero'));const strip2=document.getElementById('strip').getContext('2d');let snap=true,wasIn=null,wasSolid=null,wasC=-1,wasK=-1,cur=0,T=0,last=0,mx=0,my=0,px=0,py=0,force=0,ri=0,ac,out,lastN=0,passed=-1;
+const heroes=worlds.map(w=>w.querySelector('.hero'));const strip2=document.getElementById('strip').getContext('2d');// oxblood to ivory would pass through pink, so that change goes by way of taupe
+const TAUPE=rgb('#8f7a64');let snap=true,wasIn=null,wasSolid=null,wasC=-1,wasK=-1,cur=0,T=0,last=0,mx=0,my=0,px=0,py=0,force=0,ri=0,ac,out,lastN=0,passed=-1;
 function where(k,f){const s=S[k],nx=S[k+1];f=cl((f-.05)/.9);const P=.46;if(!nx||f<=0)return{x:s.O.x,y:s.O.y-s.lift,z:s.z+s.D,c:k,f:0};
  const ax=s.O.x+s.m.x,ay=s.O.y+s.m.y-.05;
  if(f<P){let v=f/P;v=v*v*(2-v);const d=s.D*(EPS/s.D)**v,q=1-(d-EPS)/(s.D-EPS);return{x:s.O.x+(ax-s.O.x)*q,y:s.O.y-s.lift+(ay-s.O.y+s.lift)*q,z:s.z+d,c:k,f}}
@@ -157,7 +158,7 @@ function frame(now){
  S[0].leg.material.uniforms.draw.value=still.matches?2:1.15*ss(T/2.6);
  com.rest.value=1-ss(w.f/.2)*(1-ss((w.f-.8)/.17));
  const c=w.c,s=S[c],nx=S[c+1];
- const near2=at<K-1?ss((Y-from)/(marks[at+1].hero-from)/.38):0,P0=PAL[at],P1=PAL[Math.min(at+1,K-1)];for(const n of['gA','gM','gB'])com[n].value.lerpVectors(P0[n],P1[n],near2);com.lean.value=P0.lean+(P1.lean-P0.lean)*near2;com.gt.value=com.T.value;
+ const near2=at<K-1?ss((Y-from)/(marks[at+1].hero-from)/.38):0,P0=PAL[at],P1=PAL[Math.min(at+1,K-1)];for(const n of['gA','gM','gB']){com[n].value.lerpVectors(P0[n],P1[n],near2);if(at==4)com[n].value.lerp(TAUPE,2.9*near2*(1-near2))}com.lean.value=P0.lean+(P1.lean-P0.lean)*near2;com.gt.value=com.T.value;
  com.show.value=still.matches?1:w.c===at?1-ss((dive-.88)/.11)*(at<K-1):ss((Y-from)/(vh*.35));
  if(covered||(w.c===at&&dive>=1&&at<K-1&&Math.abs(tg-cur)<.01)){ren.clear();raw(s.bg)}else{ren.clear();raw(s.bg);s.leg.material.uniforms.front.value=1;put(s.leg,0);
   if(nx)raw(s.tri);
