@@ -141,19 +141,20 @@ function build(){
 function measure(){marks=worlds.map(w=>{const y=e=>e?e.getBoundingClientRect().top+scrollY:1e9,st=w.querySelector('.story'),fl=w.querySelector('.flight');return{hero:y(w),story:y(st),end:st?y(st)+st.offsetHeight:1e9,fly:y(fl)}})}
 function layout(){W=stage.clientWidth;H=stage.clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));ren.setSize(W,H,false);cam.aspect=W/H;const n=W/H<.95;if(n!==narrow){narrow=n;build()}
  com.res.value.set(ren.domElement.width,ren.domElement.height);com.cur.value.w=W/H;com.mask.value.set(narrow?1.2:.54,narrow?.24:.24);
- const tn=Math.tan(cam.fov*Math.PI/360);com.px.value=tn*2/ren.domElement.height;for(const s of S){const sty=s===S[0]?1:2,q=LOOKS[sty-1],box=s.top-s.bot;s.D=Math.max(10.7/2/(tn*W/H)/(narrow?.94:q.w),box/2/(tn*(sty==1?.29:.34)));s.lift=s.D*tn*(narrow?.2:.15);const far=Math.max(1,s.D/12.5);s.word.children.forEach(m=>m.material.uniforms.far.value=Math.max(90,40*far));const v=s.leg.material.uniforms;v.far.value=44*Math.max(1,far*.8);v.gd.value=0;v.dn.value=(s===S[0]?.19:.12)*(narrow?.62:1);v.t0.value=1-Math.min(s.D*.82,LEN*.62)/LEN;v.wide.value=1+(far-1)*.55;{const h=s.D*tn;v.sty.value=sty;v.top.value=s.top;v.bot.value=s.bot;v.edge.value=h*W/H*1.06;v.hv.value=h*1.12;v.cnt.value=Math.round(q.n*(narrow?.6:1));v.thin.value=q.th*(narrow?1:h*W/H/8.6);v.fade.value=q.al;v.t0.value=-9;v.dn.value=.2;v.wide.value=1}}
- {const s=S[K-1],v=root.style,h=2*s.D*tn;v.setProperty('--hy',(50-(narrow?10:7.5))+'%');v.setProperty('--hh',s.hh*1.5/h*100+'%');v.setProperty('--hw',10/(h*W/H)*100+'%')}
+ const tn=Math.tan(cam.fov*Math.PI/360);com.px.value=tn*2/ren.domElement.height;for(const s of S){const sty=s===S[0]?1:2,q=LOOKS[sty-1],box=s.top-s.bot;s.D=Math.max(10.7/2/(tn*W/H)/(narrow?.94:s===S[K-1]?.54:q.w),box/2/(tn*(sty==1?.29:.34)));s.lift=s.D*tn*(narrow?.2:.15);const far=Math.max(1,s.D/12.5);s.word.children.forEach(m=>m.material.uniforms.far.value=Math.max(90,40*far));const v=s.leg.material.uniforms;v.far.value=44*Math.max(1,far*.8);v.gd.value=0;v.dn.value=(s===S[0]?.19:.12)*(narrow?.62:1);v.t0.value=1-Math.min(s.D*.82,LEN*.62)/LEN;v.wide.value=1+(far-1)*.55;{const h=s.D*tn;v.sty.value=sty;v.top.value=s.top;v.bot.value=s.bot;v.edge.value=h*W/H*1.06;v.hv.value=h*1.12;v.cnt.value=Math.round(q.n*(narrow?.6:1));v.thin.value=q.th*(narrow?1:h*W/H/8.6);v.fade.value=q.al;v.t0.value=-9;v.dn.value=.2;v.wide.value=1}}
+ {const s=S[K-1],v=root.style,h=2*s.D*tn;perPx=h/H;side=narrow?0:h*W/H*.185;v.setProperty('--hx',(narrow?50:31.5)+'%');v.setProperty('--hy',(50-(narrow?10:7.5))+'%');v.setProperty('--hh',s.hh*1.5/h*100+'%');v.setProperty('--hw',10/(h*W/H)*100+'%')}
  cam.updateProjectionMatrix();measure()}
 const sc={};const one=new THREE.Scene();
 function put(m,test){if(!m)return;one.add(m);const set=o=>{if(o.material&&o!==m.userData.tri){o.material.stencilWrite=test!==0;o.material.stencilRef=1;o.material.stencilFunc=test?THREE.EqualStencilFunc:THREE.AlwaysStencilFunc;o.material.stencilZPass=THREE.KeepStencilOp}};m.traverse(set);ren.render(one,cam);one.remove(m)}
 function raw(m){one.add(m);ren.render(one,cam);one.remove(m)}
 const EPS=.22,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ss=v=>{v=cl(v);return v*v*(3-2*v)};
 const heroes=worlds.map(w=>w.querySelector('.hero'));const strip2=document.getElementById('strip').getContext('2d');// oxblood to ivory would pass through pink, so that change goes by way of taupe
-const TAUPE=rgb('#8f7a64');let landed=0,lastTg=0,snap=true,wasIn=null,wasSolid=null,wasC=-1,wasK=-1,cur=0,T=0,last=0,mx=0,my=0,px=0,py=0,force=0,ri=0,ac,out,lastN=0,passed=-1;
-function where(k,f){const s=S[k],nx=S[k+1];f=cl((f-.05)/.9);const P=.46;if(!nx||f<=0)return{x:s.O.x,y:s.O.y-s.lift,z:s.z+s.D,c:k,f:0};
+const TAUPE=rgb('#8f7a64');let wasEnd=false,landed=0,lastTg=0,snap=true,wasIn=null,wasSolid=null,wasC=-1,wasK=-1,cur=0,T=0,last=0,mx=0,my=0,px=0,py=0,force=0,ri=0,ac,out,lastN=0,passed=-1;
+let perPx=0,side=0; // how far the camera stands to the right of the last title, to leave room for the portrait
+function where(k,f){const s=S[k],nx=S[k+1];f=cl((f-.05)/.9);const P=.46;if(!nx||f<=0)return{x:s.O.x+(nx?0:side),y:s.O.y-s.lift,z:s.z+s.D,c:k,f:0};
  const ax=s.O.x+s.m.x,ay=s.O.y+s.m.y-.05;
  if(f<P){let v=f/P;v=v*v*(2-v);const d=s.D*(EPS/s.D)**v,q=1-(d-EPS)/(s.D-EPS);return{x:s.O.x+(ax-s.O.x)*q,y:s.O.y-s.lift+(ay-s.O.y+s.lift)*q,z:s.z+d,c:k,f}}
- const v=(f-P)/(1-P),h=.03*v+.97*ss(v)*(.35+.65*ss(v)),d=EPS-h*(LEN-nx.D+EPS),q=ss((v-.45)/.55);return{x:ax,y:ay+(nx.O.y-nx.lift-ay)*q,z:s.z+d,c:d>0?k:k+1,f}}
+ const v=(f-P)/(1-P),h=.03*v+.97*ss(v)*(.35+.65*ss(v)),d=EPS-h*(LEN-nx.D+EPS),q=ss((v-.45)/.55);return{x:ax+(k==K-2?side*q:0),y:ay+(nx.O.y-nx.lift-ay)*q,z:s.z+d,c:d>0?k:k+1,f}}
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(!still.matches)T+=dt;com.T.value=still.matches?2:T;
  const Y=scrollY,vh=innerHeight;let at=0;while(at<K-1&&Y>=marks[at+1].hero-1)at++;const M=marks[at];const MID=.464,dive=cl((Y-M.hero)/(vh*.56)),from=M.end-vh*.5;const tg=at==K-1?at:Y<(M.story+M.end-vh)/2?at+dive*(MID-.001):at+MID+.04+cl((Y-from)/(marks[at+1].hero-from))*(1-MID-.04);
@@ -161,6 +162,7 @@ function frame(now){
  const covered=Y>M.story+vh*.4&&Y+vh<M.end-vh*.4,inStory=Y>M.story-vh*.75&&Y+vh*.47<M.end;
  cur+=(tg-cur)*(still.matches?1:1-Math.exp(-dt*6));if(Math.abs(tg-cur)<.0003)cur=tg;
  const k=Math.min(K-1,Math.floor(still.matches?cur+1-MID:cur)),f=still.matches?0:cur-k,w=where(k,f),fly=Math.sin(Math.PI*cl((w.f-.4)/.6));
+ const past=at==K-1?Math.max(0,Y-M.hero):0;if(k==K-1)w.y-=past*perPx; // on phones the last screen scrolls on to the portrait, and the title goes with it
  px+=(mx-px)*(1-Math.exp(-dt*4));py+=(my-py)*(1-Math.exp(-dt*4));force*=Math.exp(-dt*2.2);
  com.cur.value.x=px;com.cur.value.y=py;com.cur.value.z=still.matches?0:.35+Math.min(1,force);for(const r of com.rip.value)r.z+=dt;
  const calm=1-ss((w.f)/.18)*(1-ss((w.f-.88)/.12)),sway=S[w.c].D*.035*calm;
@@ -171,15 +173,15 @@ function frame(now){
  com.rest.value=1-ss(w.f/.2)*(1-ss((w.f-.8)/.17));
  const c=w.c,s=S[c],nx=S[c+1];
  const near2=at<K-1?ss((Y-from)/(marks[at+1].hero-from)/.45):0,P0=PAL[at],P1=PAL[Math.min(at+1,K-1)];for(const n of['gA','gM','gB']){com[n].value.lerpVectors(P0[n],P1[n],near2);if(at==4)com[n].value.lerp(TAUPE,2.9*near2*(1-near2))}com.lean.value=P0.lean+(P1.lean-P0.lean)*near2;com.gt.value=com.T.value;
- com.show.value=still.matches?1:w.c===at?1-ss((dive-.88)/.11)*(at<K-1):ss((Y-from)/(vh*.28));
+ com.show.value=at==K-1?1-ss((past/vh-.06)/.24):still.matches?1:w.c===at?1-ss((dive-.88)/.11):ss((Y-from)/(vh*.28));
  if(covered||(w.c===at&&dive>=1&&at<K-1&&Math.abs(tg-cur)<.01)){ren.clear();raw(s.bg)}else{ren.clear();raw(s.bg);s.leg.material.uniforms.front.value=1;put(s.leg,0);
   if(nx)raw(s.tri);
   put(s.word,0)}
- if(inStory)strip2.drawImage(stage,0,0,stage.width,stage.height*96/H,0,0,strip2.canvas.width,strip2.canvas.height);
+ if(inStory||past>20)strip2.drawImage(stage,0,0,stage.width,stage.height*96/H,0,0,strip2.canvas.width,strip2.canvas.height);
  const gi=near2>.5?at+1:at;heroes.forEach((e,i)=>{const v=i==at&&at<K-1?cl(1.15-dive*6):1;if(e.op!==v){e.op=v;e.style.opacity=v;e.style.visibility=v?'visible':'hidden'}});
- snd.style.visibility=inStory?'hidden':'visible';
+ snd.style.visibility=inStory||past>20?'hidden':'visible';const end=at==K-1||at==K-2&&Y>M.story;if(end!==wasEnd){wasEnd=end;snd.classList.toggle('up',end)}
  if(gi!==wasC){wasC=gi;root.style.setProperty('--now',S[gi].t);root.style.setProperty('--bg',SCHEME[gi].bg)}
- wasIn=inStory;const solid=inStory&&Y>M.story-130;if(solid!==wasSolid){wasSolid=solid;head.classList.toggle('solid',solid)}
+ wasIn=inStory;const solid=inStory&&Y>M.story-130||past>20;if(solid!==wasSolid){wasSolid=solid;head.classList.toggle('solid',solid)}
  // a run of notes while flying through a title, and a short chime when the next one arrives
  if(at<K-1&&dive>.3&&dive<1&&tg>=lastTg&&passed!=at){passed=at;for(let q=0;q<14;q++)note(q/14,.32,q*.07)}if(dive<.05)passed=-1;lastTg=tg;
  if(Math.abs(cur-at)<.04&&landed!=at){landed=at;if(at)for(let q=0;q<5;q++)note(.15+q*.12,.34,q*.11)}else if(cur-at>.3)landed=-1;
