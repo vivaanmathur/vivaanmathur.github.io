@@ -156,9 +156,9 @@ function where(k,f){const s=S[k],nx=S[k+1];f=cl((f-.05)/.9);const P=.46;if(!nx||
  const v=(f-P)/(1-P),h=.03*v+.97*ss(v)*(.35+.65*ss(v)),d=EPS-h*(LEN-nx.D+EPS),q=ss((v-.45)/.55);return{x:ax,y:ay+(nx.O.y-nx.lift-ay)*q,z:s.z+d,c:d>0?k:k+1,f}}
 function frame(now){
  const dt=Math.min(.05,(now-last)/1000||.016);last=now;if(!still.matches)T+=dt;com.T.value=still.matches?2:T;
- const Y=scrollY,vh=innerHeight;let at=0;while(at<K-1&&Y>=marks[at+1].hero-1)at++;const M=marks[at];const MID=.464,dive=cl((Y-M.hero)/(vh*1.05)),from=M.end-vh*.95;const tg=at==K-1?at:Y<(M.story+M.end-vh)/2?at+dive*(MID-.001):at+MID+.04+cl((Y-from)/(marks[at+1].hero-from))*(1-MID-.04);
+ const Y=scrollY,vh=innerHeight;let at=0;while(at<K-1&&Y>=marks[at+1].hero-1)at++;const M=marks[at];const MID=.464,dive=cl((Y-M.hero)/(vh*.56)),from=M.end-vh*.5;const tg=at==K-1?at:Y<(M.story+M.end-vh)/2?at+dive*(MID-.001):at+MID+.04+cl((Y-from)/(marks[at+1].hero-from))*(1-MID-.04);
  if(snap){cur=tg;snap=false}
- const covered=Y>M.story+vh*.4&&Y+vh<M.end-vh*.4,inStory=Y>M.story-vh*.75&&Y+vh*.6<M.end;
+ const covered=Y>M.story+vh*.4&&Y+vh<M.end-vh*.4,inStory=Y>M.story-vh*.75&&Y+vh*.47<M.end;
  cur+=(tg-cur)*(still.matches?1:1-Math.exp(-dt*6));if(Math.abs(tg-cur)<.0003)cur=tg;
  const k=Math.min(K-1,Math.floor(still.matches?cur+1-MID:cur)),f=still.matches?0:cur-k,w=where(k,f),fly=Math.sin(Math.PI*cl((w.f-.4)/.6));
  px+=(mx-px)*(1-Math.exp(-dt*4));py+=(my-py)*(1-Math.exp(-dt*4));force*=Math.exp(-dt*2.2);
@@ -170,8 +170,8 @@ function frame(now){
  com.mask.value.y=narrow?.24:w.c==K-1?.4:w.c==3?.31:.24;
  com.rest.value=1-ss(w.f/.2)*(1-ss((w.f-.8)/.17));
  const c=w.c,s=S[c],nx=S[c+1];
- const near2=at<K-1?ss((Y-from)/(marks[at+1].hero-from)/.38):0,P0=PAL[at],P1=PAL[Math.min(at+1,K-1)];for(const n of['gA','gM','gB']){com[n].value.lerpVectors(P0[n],P1[n],near2);if(at==4)com[n].value.lerp(TAUPE,2.9*near2*(1-near2))}com.lean.value=P0.lean+(P1.lean-P0.lean)*near2;com.gt.value=com.T.value;
- com.show.value=still.matches?1:w.c===at?1-ss((dive-.88)/.11)*(at<K-1):ss((Y-from)/(vh*.35));
+ const near2=at<K-1?ss((Y-from)/(marks[at+1].hero-from)/.45):0,P0=PAL[at],P1=PAL[Math.min(at+1,K-1)];for(const n of['gA','gM','gB']){com[n].value.lerpVectors(P0[n],P1[n],near2);if(at==4)com[n].value.lerp(TAUPE,2.9*near2*(1-near2))}com.lean.value=P0.lean+(P1.lean-P0.lean)*near2;com.gt.value=com.T.value;
+ com.show.value=still.matches?1:w.c===at?1-ss((dive-.88)/.11)*(at<K-1):ss((Y-from)/(vh*.28));
  if(covered||(w.c===at&&dive>=1&&at<K-1&&Math.abs(tg-cur)<.01)){ren.clear();raw(s.bg)}else{ren.clear();raw(s.bg);s.leg.material.uniforms.front.value=1;put(s.leg,0);
   if(nx)raw(s.tri);
   put(s.word,0)}
