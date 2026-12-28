@@ -185,7 +185,7 @@ function frame(now){
  // a run of notes while flying through a title, and a short chime when the next one arrives
  if(at<K-1&&dive>.3&&dive<1&&tg>=lastTg&&passed!=at){passed=at;for(let q=0;q<14;q++)note(q/14,.32,q*.07)}if(dive<.05)passed=-1;lastTg=tg;
  if(Math.abs(cur-at)<.04&&landed!=at){landed=at;if(at)for(let q=0;q<5;q++)note(.15+q*.12,.34,q*.11)}else if(cur-at>.3)landed=-1;
- const near=Math.round(tg);if(near!==wasK){wasK=near;nav.forEach(a=>a.dataset.go==near?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}requestAnimationFrame(frame)}
+ const near=gi;if(near!==wasK){wasK=near;nav.forEach(a=>a.dataset.go==near?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))}requestAnimationFrame(frame)}
 // sound is on unless the visitor has turned it off before; browsers only allow it after a first tap, click or key
 let want=true;try{want=localStorage.getItem('sound')!='off'}catch{}
 const label=()=>{snd.setAttribute('aria-pressed',want);snd.textContent=want?'Turn sound off':'Turn sound on'};label();

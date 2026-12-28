@@ -8,28 +8,28 @@ Email: hi@vivaanmathur.me
 ## Roles
 
 - Director, Digital Transformation at VSQC Pvt. Ltd. In 2026 Vivaan launched its AI and Digital Transformation department, whose products include ERP by Systemeta and Audito by Systemeta.
-- President of Ignisia Club, the student-led AI and innovation club at Dr. Vishwanath Karad MIT World Peace University (MIT-WPU), with more than 200 members.
+- President of Ignisia Club, the student-led AI and innovation club at Dr. Vishwanath Karad MIT World Peace University (MIT-WPU), with more than 150 members.
 
 ## Research
 
-- GraphMind: long-term memory for AI agents. Paper accepted at IEEE. A patent project.
+- GraphMind: long-term memory for AI agents. Presented at PuneCon, coming soon to IEEE Xplore.
 - Interests: agentic AI, explainable AI, ethical AI, computer vision and artificial general intelligence.
 
 ## Ignisia events
 
-- Ignisia '26 (3-4 April 2026): MIT-WPU's first national AI hackathon. More than 1,600 people applied, 452 teams entered and 78 reached the 24-hour finale.
-- INCUBEX 2026 (21 October 2026): a national project expo and launchpad with 105 finalist teams.
-- Ignisia International Tech Fest (26-27 February 2027): upcoming.
+- Ignisia '26 (3-4 April 2026): MIT-WPU's first national-level 24-hour AI hackathon, with teams from all over India. More than 1,600 participants registered, led by Vivaan's team of 30.
+- INCUBEX 2026 (21 October 2026): a national-level project expo and tech launchpad that allowed students to pitch their projects to investors and take them forward.
+- Ignisia International Tech Fest (26-27 February 2027): coming next. Pune's first international-level tech fest, with several events. Register at https://ignisia.tech
 
 ## Projects
 
-- Stella: A bedside companion for people recovering at home. A patent project, built with my team.
+- Stella: A bedside companion for people recovering at home. Built with my team.
 - Campus OS: Learning and administration for a whole institution, in one connected system.
-- Farmer soil testing: Helps farmers test their soil and make sense of the results.
-- Drone mesh network: AI algorithms that let drones talk to each other without a central link.
-- Emotional AI: AI that picks up on how you feel from more than your words, and responds with care.
+- Mitti: Soil testing made simple for farmers, with results they can understand and use.
+- Flock: AI that lets drones talk directly to each other and work as a group, with no central link.
+- Read the Room: Human-computer interaction built around emotion. It senses how you feel, beyond the words you use, and responds with care.
 - Sakhi: Intimate healthcare for rural women.
-- Financial twin: An AI model of how you spend, so you can see where your money is heading.
+- Money Mirror: An AI twin of your spending habits that shows you where your money is heading.
 
 ## Education
 

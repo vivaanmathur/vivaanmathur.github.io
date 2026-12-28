@@ -120,7 +120,7 @@ body :is(.works h4,.papers h4){font-size:clamp(24px,3vw,46px)}
 .panel{background:#efebfc;color:#16181d;border-radius:28px;padding:clamp(24px,4vw,60px)}
 .ignisia .logo{width:clamp(170px,20vw,260px);margin:0 0 clamp(32px,5vh,56px)}
 .panel .mid em{color:#5d32b7}.panel .rows{margin-top:32px}.panel .rows article{border-color:#d6ccf8}.panel .when{color:#4b5568}
-.panel .rows h4{font-weight:600}
+.panel .rows h4{font-weight:600}.nb{white-space:nowrap}
 .papers{margin-top:44px}.papers article{padding:34px 0 38px;border-top:1.5px solid color-mix(in srgb,currentColor 28%,transparent)}
 .papers p{margin:0 0 12px;color:var(--s);font-weight:600}.papers h4{font:400 clamp(23px,3vw,46px)/1.18 var(--disp);letter-spacing:-.035em;margin:0;max-width:24em;text-wrap:balance}
 
