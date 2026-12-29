@@ -196,10 +196,13 @@ function ripple(x,y,g){const r=com.rip.value[ri++%5];r.set(x,y,0,g);if(!wasIn)no
 let lx=0,ly=0;
 addEventListener('pointermove',e=>{mx=e.clientX/W*2-1;my=1-e.clientY/H*2;if(still.matches)return;const d=Math.hypot(mx-lx,my-ly);force=Math.min(1.2,force+d*.7);if(d>.2&&performance.now()-lastN>180){lastN=performance.now();lx=mx;ly=my;ripple(mx,my,.45)}});
 addEventListener('pointerdown',e=>{if(!still.matches){ripple(e.clientX/W*2-1,1-e.clientY/H*2,1.2)}});
-function start(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createDynamicsCompressor();const d=ac.createDelay(),f=ac.createGain();d.delayTime.value=.27;f.gain.value=.36;out.connect(ac.destination);out.connect(d);d.connect(f).connect(d);f.connect(ac.destination)}return ac.resume()}
+// unless the visitor picks sound with the button, it fades out and turns itself off 15 seconds after it starts
+let vol,timer,chosen=false;
+const autoOff=()=>{if(timer||chosen||!want)return;timer=setTimeout(()=>{vol.gain.setTargetAtTime(0,ac.currentTime,.3);timer=setTimeout(()=>{want=false;label();ac.suspend()},1500)},13500)};
+function start(){if(!ac){ac=new(window.AudioContext||webkitAudioContext)();out=ac.createDynamicsCompressor();const d=ac.createDelay(),f=ac.createGain();d.delayTime.value=.27;f.gain.value=.36;vol=ac.createGain();vol.connect(ac.destination);out.connect(vol);out.connect(d);d.connect(f).connect(d);f.connect(vol)}return ac.resume()}
 let greeted=false;const greet=()=>{if(greeted||!want||ac.state!='running')return;greeted=true;for(let q=0;q<7;q++)note(q/7,.32,q*.1)};
-const first=['pointerdown','pointerup','touchend','keydown'],wake=e=>{if(e.target===snd||!want)return;start().then(()=>{if(ac.state=='running'){first.forEach(n=>removeEventListener(n,wake));greet()}}).catch(()=>{})};first.forEach(n=>addEventListener(n,wake));
-snd.onclick=()=>{want=!want;label();try{localStorage.setItem('sound',want?'on':'off')}catch{}if(want){greeted=false;start().then(greet)}else ac?.suspend()};
+const first=['pointerdown','pointerup','touchend','keydown'],wake=e=>{if(e.target===snd||!want)return;start().then(()=>{if(ac.state=='running'){first.forEach(n=>removeEventListener(n,wake));greet();autoOff()}}).catch(()=>{})};first.forEach(n=>addEventListener(n,wake));
+snd.onclick=()=>{chosen=true;clearTimeout(timer);if(vol){vol.gain.cancelScheduledValues(0);vol.gain.value=1}want=!want;label();try{localStorage.setItem('sound',want?'on':'off')}catch{}if(want){greeted=false;start().then(greet)}else ac?.suspend()};
 document.addEventListener('visibilitychange',()=>{if(ac&&want)document.hidden?ac.suspend():ac.resume()});
 let lw=0,lh=0;const relay=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(w!==lw||Math.abs(h-lh)>1){lw=w;lh=h;layout()}else measure()};
 addEventListener('resize',relay);new ResizeObserver(relay).observe(document.querySelector('main'));
